@@ -37,7 +37,35 @@ Use the Arcane-specific Compose file instead of the normal Linux file:
 
 - **Compose path:** `docker/linux/docker-compose.arcane.yml`
 - **Sync entire directory:** enabled
-- **Image:** `self-hosted-runner:local`, built manually on the Docker host managed by Arcane
+- **Image:** `self-hosted-runner:local`, built from Git in Arcane
+
+### Repeat the Linux image build
+
+In **Images → Builds**, choose **Git repository** on the same Docker host as
+the runners. Use [the saved Arcane build request](docker/linux/arcane-build.json)
+for the source, platform and options. Replace `main` with the full reviewed
+commit SHA before building. Keep the `:docker/linux` suffix so the context
+contains `start.sh`. Use a unique candidate tag for concurrent builds.
+
+To prepare the same request for the Arcane API from a reviewed Git checkout:
+
+```sh
+sha=$(git rev-parse HEAD)
+jq --arg sha "$sha" '
+  .contextDir |= sub("#main:"; "#" + $sha + ":") |
+  .tags = ["self-hosted-runner:candidate-" + $sha[0:8]]
+' docker/linux/arcane-build.json
+```
+
+Submit the JSON to `POST /api/agents/{id}/images/build` on your Arcane manager.
+Keep credentials outside the build request. Record the build ID, commit and
+resulting image ID. A fresh build pulls the base and packages again, so keep
+the previous image ID for rollback. Test the candidate before tagging it
+`self-hosted-runner:local`. Recreate idle replicas one at a time, keeping each
+container name and persistent volume. Verify that each listener reconnects
+before continuing. Git Sync alone does not rebuild or activate this image.
+
+### Initial project setup
 
 The initial Git Sync deliberately creates the project with `RUNNER_REPLICAS=0`.
 It therefore passes Arcane's Compose validation without requiring a `.env` file
@@ -106,7 +134,7 @@ Both variants support pre-built images from GHCR. By default, `docker-compose up
 
 ```
 docker/
-├── linux/          Ubuntu 24.04, x64, runner v2.338.2
+├── linux/          Ubuntu 26.04, x64, runner v2.339.1
 │   ├── Dockerfile        user: docker, workdir: /home/docker/actions-runner
 │   ├── docker-compose.yml  2 replicas · 0.5 CPU · 512M each
 │   └── start.sh
@@ -148,7 +176,7 @@ Copy `.env.example` to `.env` and set your values. The `.env` file is gitignored
 ### Override Runner Version
 
 ```sh
-docker build --build-arg RUNNER_VERSION=2.338.2 -t custom-github-runner:latest ./docker/linux
+docker build --build-arg RUNNER_VERSION=2.339.1 -t custom-github-runner:latest ./docker/linux
 ```
 
 ---

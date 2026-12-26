@@ -1,6 +1,6 @@
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 
-ARG RUNNER_VERSION="2.338.2"
+ARG RUNNER_VERSION="2.339.1"
 ARG DEBIAN_FRONTEND=noninteractive
 
 # Update and upgrade the system
@@ -24,7 +24,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 python3-dev python3-pip python3-venv ssh sudo \
     && rm -rf /var/lib/apt/lists/*
 
-ARG NODE_MAJOR=22
+ARG NODE_MAJOR=26
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
