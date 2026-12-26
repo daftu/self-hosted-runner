@@ -148,7 +148,7 @@ Copy `.env.example` to `.env` and set your values. The `.env` file is gitignored
 ### Override Runner Version
 
 ```sh
-docker build --build-arg RUNNER_VERSION=2.338.2 -t custom-github-runner:latest ./docker/linux
+docker build --build-arg RUNNER_VERSION=2.339.1 -t custom-github-runner:latest ./docker/linux
 ```
 
 ---
