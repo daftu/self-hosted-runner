@@ -1,0 +1,10 @@
+{
+  "contextDir": "https://github.com/daftu/self-hosted-runner.git#main:docker/linux",
+  "dockerfile": "Dockerfile",
+  "tags": ["self-hosted-runner:candidate"],
+  "platforms": ["linux/amd64"],
+  "noCache": true,
+  "pull": true,
+  "push": false,
+  "load": true
+}
