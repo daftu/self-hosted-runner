@@ -106,7 +106,7 @@ Both variants support pre-built images from GHCR. By default, `docker-compose up
 
 ```
 docker/
-├── linux/          Ubuntu 24.04, x64, runner v2.338.2
+├── linux/          Ubuntu 26.04, x64, runner v2.339.1
 │   ├── Dockerfile        user: docker, workdir: /home/docker/actions-runner
 │   ├── docker-compose.yml  2 replicas · 0.5 CPU · 512M each
 │   └── start.sh
